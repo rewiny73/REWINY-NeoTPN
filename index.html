@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REWINY NeoTPN - Comprehensive Clinical Workstation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+    <!-- Visual Branding Header -->
+    <div class="header">
+        <img class="app-logo" src="assets/logo.png" alt="REWINY NeoTPN Logo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%238a2be2%22/%3E%3Ctext x=%2250%22 y=%2250%22 font-size=%2240%22 fill=%22white%22 text-anchor=%22middle%22 dy=%22.3em%22%3ETP%3C/text%3E%3C/svg%3E';">
+
+        <div class="header-title-container">
+            <h1>REWINY NeoTPN</h1>
+            <small>AI Assisted Neonatal TPN Clinical Workstation</small>
+        </div>
+    </div>
+
+    <!-- Actions & Presets -->
+    <div class="preset-bar">
+        <button class="btn" onclick="applyCleanPreset('central')">Clear & Set Central Line</button>
+        <button class="btn" onclick="applyCleanPreset('peripheral')">Clear & Set Peripheral Line</button>
+        <button class="btn btn-outline" onclick="window.print()">Print Compounding Order</button>
+    </div>
+
+    <div class="grid-layout">
+        <!-- 1. Patient Demographics -->
+        <div class="card">
+            <h3>1. Patient Demographics</h3>
+            <div class="form-group">
+                <label for="patientWeight">Weight (kg):</label>
+                <input type="number" id="patientWeight" step="0.01" placeholder="e.g. 1.25" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="postnatalAge">Postnatal Age (Days):</label>
+                <input type="number" id="postnatalAge" placeholder="e.g. 3" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="gestationalAge">Gestational Age (Wks):</label>
+                <input type="number" id="gestationalAge" placeholder="e.g. 29" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="lineTypeRoute">Line Type:</label>
+                <select id="lineTypeRoute" onchange="calculateTPN()">
+                    <option value="central">Central Line</option>
+                    <option value="peripheral">Peripheral Line</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 2. Fluid & Macronutrients -->
+        <div class="card">
+            <h3>2. Fluid & Macros</h3>
+            <div class="form-group">
+                <label for="targetTFI">Target Fluid (mL/kg/d):</label>
+                <input type="number" id="targetTFI" value="100" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="aminoAcids">Amino Acids (g/kg/d):</label>
+                <input type="number" id="aminoAcids" step="0.1" value="2.5" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="lipids">Lipid Emulsion (g/kg/d):</label>
+                <input type="number" id="lipids" step="0.1" value="1.0" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="girInput">GIR (mg/kg/min):</label>
+                <input type="number" id="girInput" step="0.1" value="6.0" oninput="calculateTPN()">
+            </div>
+        </div>
+
+        <!-- 3. Electrolytes & Additives -->
+        <div class="card">
+            <h3>3. Electrolytes & Additives</h3>
+            <div class="form-group">
+                <label for="sodiumInput">Sodium (mmol/kg/d):</label>
+                <input type="number" id="sodiumInput" step="0.1" max="8.0" placeholder="Manual" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="potassiumInput">Potassium (mmol/kg/d):</label>
+                <input type="number" id="potassiumInput" step="0.1" placeholder="Manual" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="calciumInput">Calcium (mmol/kg/d):</label>
+                <input type="number" id="calciumInput" step="0.1" placeholder="Manual" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="phosphateInput">Phosphate (mmol/kg/d):</label>
+                <input type="number" id="phosphateInput" step="0.1" placeholder="Manual" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="magnesiumInput">Magnesium (mmol/kg/d):</label>
+                <input type="number" id="magnesiumInput" step="0.05" placeholder="Manual" oninput="calculateTPN()">
+            </div>
+        </div>
+
+        <!-- 4. Trace Elements & Micronutrients (Manual Only) -->
+        <div class="card">
+            <h3>4. Micronutrients (Manual)</h3>
+            <div class="form-group">
+                <label for="zincInput">Zinc Sulphate (mcg/d):</label>
+                <input type="number" id="zincInput" placeholder="Manual only" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="seleniumInput">Selenium (mcg/d):</label>
+                <input type="number" id="seleniumInput" placeholder="Manual only" oninput="calculateTPN()">
+            </div>
+            <div class="form-group">
+                <label for="carnitineInput">Carnitine (mg/d):</label>
+                <input type="number" id="carnitineInput" placeholder="Manual only" oninput="calculateTPN()">
+            </div>
+        </div>
+    </div>
+
+    <!-- Output Section: Volumes, Rates, Nutrition & Osmolarity -->
+    <div class="grid-layout" style="margin-top: 20px;">
+        <div class="card">
+            <h3>5. Volumes & Infusion Rates</h3>
+            <div class="output-box">
+                <div class="output-row">
+                    <span>Total Daily Fluid Requirement:</span>
+                    <span class="output-value" id="outTotalFluid">0.0 mL/day</span>
+                </div>
+                <div class="output-row">
+                    <span>Aqueous TPN Fluid Volume (Non-Lipid):</span>
+                    <span class="output-value" id="outAqueousFluid">0.0 mL/day</span>
+                </div>
+                <div class="output-row">
+                    <span>Lipid Emulsion Volume (20%):</span>
+                    <span class="output-value" id="outLipidFluid">0.0 mL/day</span>
+                </div>
+                <div class="output-row">
+                    <span>Aqueous TPN Infusion Rate:</span>
+                    <span class="output-value" id="outAqueousRate">0.0 mL/hr</span>
+                </div>
+                <div class="output-row">
+                    <span>Lipid Infusion Rate (24 hr):</span>
+                    <span class="output-value" id="outLipidRate">0.0 mL/hr</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>6. Energy & Caloric Density</h3>
+            <div class="output-box">
+                <div class="output-row">
+                    <span>Dextrose Concentration:</span>
+                    <span class="output-value" id="outDextroseConc">0.0 %</span>
+                </div>
+                <div class="output-row">
+                    <span>Non-Protein Energy:</span>
+                    <span class="output-value" id="outNonProteinCal">0.0 kcal/kg/d</span>
+                </div>
+                <div class="output-row">
+                    <span>Total Caloric Intake:</span>
+                    <span class="output-value" id="outTotalCal">0.0 kcal/kg/d</span>
+                </div>
+                <div class="output-row">
+                    <span>Calorie-to-Nitrogen Ratio:</span>
+                    <span class="output-value" id="outCalNitrogenRatio">0:1</span>
+                </div>
+                <div class="output-row">
+                    <span>Est. Aqueous Osmolarity:</span>
+                    <span class="output-value" id="outOsmolarity">0 mOsm/L</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="alertSafety" class="alert-banner"></div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
